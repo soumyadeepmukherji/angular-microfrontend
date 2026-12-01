@@ -15,6 +15,38 @@
       "prefix": "app",
       "architect": {
         "build": {
+          "builder": "@angular-architects/native-federation:build",
+          "options": {
+            "cacheExternalArtifacts": true,
+            "tsConfig": "projects/host-app/tsconfig.federation.json"
+          },
+          "configurations": {
+            "production": {
+              "target": "host-app:esbuild:production"
+            },
+            "development": {
+              "target": "host-app:esbuild:development",
+              "dev": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular-architects/native-federation:build",
+          "options": {
+            "target": "host-app:serve-original:development",
+            "tsConfig": "projects/host-app/tsconfig.federation.json",
+            "rebuildDelay": 500,
+            "cacheExternalArtifacts": true,
+            "dev": true,
+            "devServer": true,
+            "port": 0
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test"
+        },
+        "esbuild": {
           "builder": "@angular/build:application",
           "options": {
             "browser": "projects/host-app/src/main.ts",
@@ -25,7 +57,8 @@
                 "input": "projects/host-app/public"
               }
             ],
-            "styles": ["projects/host-app/src/styles.css"]
+            "styles": ["projects/host-app/src/styles.css"],
+            "polyfills": ["es-module-shims"]
           },
           "configurations": {
             "production": {
@@ -51,20 +84,20 @@
           },
           "defaultConfiguration": "production"
         },
-        "serve": {
+        "serve-original": {
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "host-app:build:production"
+              "buildTarget": "host-app:esbuild:production"
             },
             "development": {
-              "buildTarget": "host-app:build:development"
+              "buildTarget": "host-app:esbuild:development"
             }
           },
-          "defaultConfiguration": "development"
-        },
-        "test": {
-          "builder": "@angular/build:unit-test"
+          "defaultConfiguration": "development",
+          "options": {
+            "port": 4200
+          }
         }
       }
     },
@@ -76,6 +109,38 @@
       "prefix": "app",
       "architect": {
         "build": {
+          "builder": "@angular-architects/native-federation:build",
+          "options": {
+            "cacheExternalArtifacts": true,
+            "tsConfig": "projects/product-mfe/tsconfig.federation.json"
+          },
+          "configurations": {
+            "production": {
+              "target": "product-mfe:esbuild:production"
+            },
+            "development": {
+              "target": "product-mfe:esbuild:development",
+              "dev": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular-architects/native-federation:build",
+          "options": {
+            "target": "product-mfe:serve-original:development",
+            "tsConfig": "projects/product-mfe/tsconfig.federation.json",
+            "rebuildDelay": 500,
+            "cacheExternalArtifacts": true,
+            "dev": true,
+            "devServer": true,
+            "port": 0
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test"
+        },
+        "esbuild": {
           "builder": "@angular/build:application",
           "options": {
             "browser": "projects/product-mfe/src/main.ts",
@@ -86,7 +151,8 @@
                 "input": "projects/product-mfe/public"
               }
             ],
-            "styles": ["projects/product-mfe/src/styles.css"]
+            "styles": ["projects/product-mfe/src/styles.css"],
+            "polyfills": ["es-module-shims"]
           },
           "configurations": {
             "production": {
@@ -112,20 +178,20 @@
           },
           "defaultConfiguration": "production"
         },
-        "serve": {
+        "serve-original": {
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "product-mfe:build:production"
+              "buildTarget": "product-mfe:esbuild:production"
             },
             "development": {
-              "buildTarget": "product-mfe:build:development"
+              "buildTarget": "product-mfe:esbuild:development"
             }
           },
-          "defaultConfiguration": "development"
-        },
-        "test": {
-          "builder": "@angular/build:unit-test"
+          "defaultConfiguration": "development",
+          "options": {
+            "port": 4201
+          }
         }
       }
     },
@@ -137,6 +203,38 @@
       "prefix": "app",
       "architect": {
         "build": {
+          "builder": "@angular-architects/native-federation:build",
+          "options": {
+            "cacheExternalArtifacts": true,
+            "tsConfig": "projects/cart-mfe/tsconfig.federation.json"
+          },
+          "configurations": {
+            "production": {
+              "target": "cart-mfe:esbuild:production"
+            },
+            "development": {
+              "target": "cart-mfe:esbuild:development",
+              "dev": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular-architects/native-federation:build",
+          "options": {
+            "target": "cart-mfe:serve-original:development",
+            "tsConfig": "projects/cart-mfe/tsconfig.federation.json",
+            "rebuildDelay": 500,
+            "cacheExternalArtifacts": true,
+            "dev": true,
+            "devServer": true,
+            "port": 0
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test"
+        },
+        "esbuild": {
           "builder": "@angular/build:application",
           "options": {
             "browser": "projects/cart-mfe/src/main.ts",
@@ -147,7 +245,8 @@
                 "input": "projects/cart-mfe/public"
               }
             ],
-            "styles": ["projects/cart-mfe/src/styles.css"]
+            "styles": ["projects/cart-mfe/src/styles.css"],
+            "polyfills": ["es-module-shims"]
           },
           "configurations": {
             "production": {
@@ -173,20 +272,20 @@
           },
           "defaultConfiguration": "production"
         },
-        "serve": {
+        "serve-original": {
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "cart-mfe:build:production"
+              "buildTarget": "cart-mfe:esbuild:production"
             },
             "development": {
-              "buildTarget": "cart-mfe:build:development"
+              "buildTarget": "cart-mfe:esbuild:development"
             }
           },
-          "defaultConfiguration": "development"
-        },
-        "test": {
-          "builder": "@angular/build:unit-test"
+          "defaultConfiguration": "development",
+          "options": {
+            "port": 4202
+          }
         }
       }
     }
