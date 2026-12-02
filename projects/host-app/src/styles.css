@@ -1,1 +1,22 @@
 /* You can add global styles to this file, and also import other style files */
+.form{
+    width: 800px;
+    padding: 30px;
+    margin: 40px auto;
+    border: 1px solid #ccc;
+    border-radius: 14px;
+}
+
+.form.login{
+    width: 500px;
+}
+
+.formgrid{
+    display: grid;
+    grid-template-columns: repeat(2,1fr);
+    gap: 20px;
+}
+
+input, p-inputnumber{
+    width: 100%;
+}
