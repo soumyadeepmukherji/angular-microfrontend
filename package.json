@@ -18,20 +18,23 @@
     "@angular/platform-browser": "^22.1.0",
     "@angular/router": "^22.1.0",
     "@primeuix/themes": "^3.1.1",
+    "es-module-shims": "^2.8.0",
     "primeng": "^22.1.6",
     "rxjs": "~7.8.0",
-    "tslib": "^2.3.0",
-    "es-module-shims": "^2.8.0"
+    "tslib": "^2.3.0"
   },
   "devDependencies": {
     "@angular-architects/native-federation": "^22.3.0",
     "@angular/build": "^22.3.0",
     "@angular/cli": "^22.1.5",
     "@angular/compiler-cli": "^22.1.0",
+    "@softarc/native-federation-orchestrator": "^4.10.0",
+    "@tailwindcss/postcss": "^4.3.5",
     "jsdom": "^31.0.0",
+    "postcss": "^8.5.34",
     "prettier": "^3.8.1",
+    "tailwindcss": "^4.3.5",
     "typescript": "~6.0.2",
-    "vitest": "^5.0.0",
-    "@softarc/native-federation-orchestrator": "^4.10.0"
+    "vitest": "^5.0.0"
   }
 }

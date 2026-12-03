@@ -11,6 +11,9 @@
     "isolatedModules": true,
     "experimentalDecorators": true,
     "importHelpers": true,
+    "paths": {
+      "shop-core": ["./dist/shop-core"]
+    },
     "target": "ES2022",
     "module": "preserve"
   },
@@ -38,6 +41,12 @@
     },
     {
       "path": "./projects/cart-mfe/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/shop-core/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/shop-core/tsconfig.spec.json"
     }
   ]
 }

@@ -288,6 +288,34 @@
           }
         }
       }
+    },
+    "shop-core": {
+      "projectType": "library",
+      "root": "projects/shop-core",
+      "sourceRoot": "projects/shop-core",
+      "prefix": "lib",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "tsConfig": "projects/shop-core/tsconfig.lib.json"
+          },
+          "configurations": {
+            "production": {},
+            "development": {
+              "compilationMode": "full",
+              "declarationMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/shop-core/tsconfig.spec.json"
+          }
+        }
+      }
     }
   }
 }
