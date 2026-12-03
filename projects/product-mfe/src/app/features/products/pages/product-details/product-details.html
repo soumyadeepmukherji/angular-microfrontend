@@ -1,1 +1,96 @@
-<p>product-details works!</p>
+<div class="min-h-screen bg-gray-50 p-6">
+
+  @if (loading) {
+    <p class="text-center text-cyan-700">
+      Loading product details...
+    </p>
+  }
+
+  @if (errorMessage) {
+    <p class="text-center text-red-500">
+      {{ errorMessage }}
+    </p>
+  }
+
+  @if (product; as item) {
+
+    <div class="mx-auto max-w-6xl rounded-xl bg-white p-6 shadow-md">
+
+      <div class="grid grid-cols-1 gap-8 md:grid-cols-2">
+
+        <!-- Product Image -->
+        <div>
+          <img
+            [src]="item.thumbnail"
+            [alt]="item.title"
+            class="h-96 w-full rounded-xl object-contain"
+          />
+        </div>
+
+        <!-- Product Information -->
+        <div class="flex flex-col justify-center">
+
+          <span class="text-sm font-medium uppercase text-cyan-700">
+            {{ item.category }}
+          </span>
+
+          <h1 class="mt-2 text-3xl font-bold text-gray-800">
+            {{ item.title }}
+          </h1>
+
+          <p class="mt-4 text-gray-600">
+            {{ item.description }}
+          </p>
+
+          <div class="mt-5 flex items-center gap-4">
+            <span class="text-3xl font-bold text-cyan-700">
+              ${{ item.price }}
+            </span>
+
+            <span class="text-orange-500">
+              ★ {{ item.rating }}
+            </span>
+          </div>
+
+          <p class="mt-4 text-gray-600">
+            Brand: {{ item.brand || 'Not available' }}
+          </p>
+
+          <p class="mt-2 text-gray-600">
+            Available Stock: {{ item.stock }}
+          </p>
+
+          <p class="mt-2 text-gray-600">
+            Discount: {{ item.discountPercentage }}%
+          </p>
+
+          <button
+            class="mt-6 rounded-lg bg-orange-500 px-6 py-3 font-semibold text-white hover:bg-orange-600"
+          >
+            Add to Cart
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- Product Images -->
+      <div class="mt-10">
+        <h2 class="mb-4 text-xl font-bold">Product Gallery</h2>
+
+        <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          @for (image of item.images; track image) {
+            <img
+              [src]="image"
+              [alt]="item.title"
+              class="h-40 w-full rounded-lg object-cover"
+            />
+          }
+        </div>
+      </div>
+
+    </div>
+
+  }
+
+</div>
