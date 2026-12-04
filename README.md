@@ -250,6 +250,523 @@ These are the planned application routes and will be configured through the Host
 - Changes are reviewed before merging into the main branch.
 - Integration testing is performed through the Host application.
 
+## 2. Understanding Native Federation
+
+Native Federation allows independently developed Angular applications to communicate and share modules at runtime.
+
+In ShopSphere:
+
+1. The Host application acts as the main application.
+2. Product MFE exposes its routes.
+3. Cart MFE exposes its routes.
+4. The Host loads the exposed routes dynamically.
+5. Users navigate between features without needing to combine all applications into one codebase.
+
+### Architecture
+
+```text
+                 ShopSphere
+                      |
+                Host Application
+                  localhost:4200
+                      |
+             Native Federation
+                      |
+             Remote Applications
+                 /         \
+                /           \
+        Product MFE       Cart MFE
+        Port: 4201        Port: 4202
+             |                 |
+       Product Routes     Cart Routes
+       Product Listing    Cart Items
+       Product Details    Quantity Update
+```
+
+---
+
+## 3. Native Federation Configuration
+
+### 3.1 Install Native Federation
+
+Run from the workspace root:
+
+```bash
+npm install @angular-architects/native-federation@22 --save-dev
+```
+
+### 3.2 Configure Product MFE
+
+In `projects/product-mfe/federation.config.mjs`:
+
+```javascript
+import {
+  withNativeFederation,
+  shareAll
+} from '@angular-architects/native-federation';
+
+export default withNativeFederation({
+  name: 'productMfe',
+
+  exposes: {
+    './Routes': './projects/product-mfe/src/app/product.routes.ts'
+  },
+
+  shared: {
+    ...shareAll({
+      singleton: true,
+      strictVersion: true,
+      requiredVersion: 'auto'
+    })
+  },
+
+  skip: [
+    'rxjs/ajax',
+    'rxjs/fetch',
+    'rxjs/testing',
+    'rxjs/webSocket'
+  ],
+
+  features: {
+    ignoreUnusedDeps: true
+  }
+});
+```
+
+**Important:** The exposed file path must match the actual location of `product.routes.ts` relative to the workspace root.
+
+### 3.3 Configure Host
+
+In `projects/host-app/federation.config.mjs`, configure the Host application with its own name and shared dependencies.
+
+```javascript
+import {
+  withNativeFederation,
+  shareAll
+} from '@angular-architects/native-federation';
+
+export default withNativeFederation({
+  name: 'hostApp',
+
+  shared: {
+    ...shareAll({
+      singleton: true,
+      strictVersion: true,
+      requiredVersion: 'auto'
+    })
+  },
+
+  skip: [
+    'rxjs/ajax',
+    'rxjs/fetch',
+    'rxjs/testing',
+    'rxjs/webSocket'
+  ],
+
+  features: {
+    ignoreUnusedDeps: true
+  }
+});
+```
+
+The shared dependency configuration should be consistent across applications.
+
+### 3.4 Configure Federation Manifest
+
+In `projects/host-app/public/federation.manifest.json` (use the actual location configured in your project):
+
+```json
+{
+  "productMfe": "http://localhost:4201/remoteEntry.json",
+  "cartMfe": "http://localhost:4202/remoteEntry.json"
+}
+```
+
+The remote names must match the names used in the federation configurations.
+
+### 3.5 Configure Host Bootstrap
+
+In Host `main.ts`:
+
+```typescript
+import { initFederation } from '@angular-architects/native-federation';
+
+initFederation('federation.manifest.json', {
+  hostRemoteEntry: {
+    url: './remoteEntry.json'
+  }
+})
+  .then(() => import('./bootstrap'))
+  .catch((err) => {
+    console.error('Federation initialization failed:', err);
+  });
+```
+
+In Host `bootstrap.ts`:
+
+```typescript
+import { bootstrapApplication } from '@angular/platform-browser';
+import { appConfig } from './app/app.config';
+import { App } from './app/app';
+
+bootstrapApplication(App, appConfig)
+  .catch((err) => console.error(err));
+```
+
+**Why this structure?**
+
+The Host must initialize Native Federation before bootstrapping Angular so that remote modules can be resolved.
+
+---
+
+## 4. Exposing Product Routes
+
+In Product MFE, expose the routes instead of exposing the entire application component.
+
+Example `product.routes.ts`:
+
+```typescript
+import { Routes } from '@angular/router';
+
+export const product_routes: Routes = [
+  {
+    path: '',
+    loadComponent: () =>
+      import('./features/products/pages/product-listing/product-listing')
+        .then(m => m.ProductListing)
+  },
+  {
+    path: ':id',
+    loadComponent: () =>
+      import('./features/products/pages/product-details/product-details')
+        .then(m => m.ProductDetails)
+  }
+];
+```
+
+### Load Remote Routes in Host
+
+In Host `app.routes.ts`:
+
+```typescript
+import { Routes } from '@angular/router';
+import { loadRemoteModule } from '@angular-architects/native-federation';
+
+export const routes: Routes = [
+  {
+    path: 'products',
+    loadChildren: () =>
+      loadRemoteModule('productMfe', './Routes')
+        .then(m => m.product_routes)
+  }
+];
+```
+
+### Resulting URLs
+
+| URL | Functionality |
+|---|---|
+| `/products` | Product listing |
+| `/products/1` | Product details |
+| `/products/2` | Product details for product ID 2 |
+
+The Host loads Product MFE routes dynamically when users navigate to `/products`.
+
+---
+
+## 5. PrimeNG Configuration in Microfrontends
+
+PrimeNG configuration is important when using independently bootstrapped applications.
+
+In this project, Product MFE exposes routes. It does not bootstrap its own Angular application when the Host loads those routes.
+
+Therefore, the Host must also configure PrimeNG because the remote components execute within the Host's Angular application context.
+
+### 5.1 Install PrimeNG Dependencies
+
+```bash
+npm install primeng @primeuix/themes primeicons
+```
+
+### 5.2 Configure PrimeNG in Host
+
+In Host `app.config.ts`:
+
+```typescript
+import { ApplicationConfig } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { providePrimeNG } from 'primeng/config';
+import Aura from '@primeuix/themes/aura';
+import { MessageService } from 'primeng/api';
+
+import { routes } from './app.routes';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideRouter(routes),
+
+    providePrimeNG({
+      theme: {
+        preset: Aura,
+        options: {
+          darkModeSelector: false
+        }
+      }
+    }),
+
+    MessageService
+  ]
+};
+```
+
+Keep the other existing providers in the application.
+
+### 5.3 Configure PrimeNG in Product MFE
+
+If Product MFE also runs independently, configure PrimeNG in its own `app.config.ts`:
+
+```typescript
+providePrimeNG({
+  theme: {
+    preset: Aura,
+    options: {
+      darkModeSelector: false
+    }
+  }
+})
+```
+
+### 5.4 Configure Global Styles
+
+In Host `styles.css`:
+
+```css
+@import "tailwindcss";
+@import "primeicons/primeicons.css";
+```
+
+Add the appropriate global styles to other applications when they run independently.
+
+---
+
+## 6. Problems Encountered and Solutions
+
+### Problem 1: Remote Entry Path Error
+
+**Error:**
+
+```text
+[removeUnusedDeps] Entry point './src/app/product.routes.ts' does not exist
+```
+
+**Cause:**
+
+The exposed module path did not match the actual Product MFE file location.
+
+**Solution:**
+
+Correct the exposed path relative to the workspace root.
+
+```javascript
+exposes: {
+  './Routes': './projects/product-mfe/src/app/product.routes.ts'
+}
+```
+
+Always verify the actual directory structure before changing the path.
+
+### Problem 2: Remote Not Initialized
+
+**Error:**
+
+```text
+NFError: Remote 'productMfe' is not initialized.
+```
+
+**Cause:**
+
+The Host could not resolve the remote module because federation initialization had not completed successfully.
+
+**Solution:**
+
+Initialize federation before importing the Angular bootstrap file.
+
+```typescript
+initFederation('federation.manifest.json', {
+  hostRemoteEntry: {
+    url: './remoteEntry.json'
+  }
+})
+  .then(() => import('./bootstrap'))
+  .catch(err => console.error(err));
+```
+
+Also verify that Product MFE is running and its remote entry is accessible:
+
+```text
+http://localhost:4201/remoteEntry.json
+```
+
+### Problem 3: PrimeNG Components Not Styled in Host
+
+**Problem:**
+
+PrimeNG components appeared without the expected Aura styling when Product MFE was loaded through Host.
+
+**Cause:**
+
+The Product MFE exposes routes, not a separately bootstrapped application. Its `app.config.ts` is therefore not automatically executed when the Host loads the remote routes.
+
+**Solution:**
+
+Configure `providePrimeNG()` in the Host `app.config.ts` as well.
+
+```typescript
+providePrimeNG({
+  theme: {
+    preset: Aura,
+    options: {
+      darkModeSelector: false
+    }
+  }
+})
+```
+
+This ensures that the Host application provides the PrimeNG theme for the remotely loaded components.
+
+### Problem 4: PrimeIcons CSS Import Error
+
+**Error:**
+
+```text
+Can't resolve 'primeicons/primeicons.css'
+```
+
+**Cause:**
+
+The PrimeIcons package was not installed or was unavailable in the workspace dependencies.
+
+**Solution:**
+
+Install PrimeIcons:
+
+```bash
+npm install primeicons
+```
+
+Then add:
+
+```css
+@import "primeicons/primeicons.css";
+```
+
+### Problem 5: Angular Component ID Collision
+
+**Error:**
+
+```text
+NG0912: Component ID generation collision detected.
+```
+
+Examples included:
+
+```text
+Header2
+Footer2
+Fluid2
+Badge2
+Spinner
+Button2
+Card2
+```
+
+**Cause:**
+
+Angular detected components with identical component metadata and selectors across the federated applications.
+
+**Investigation:**
+
+Check whether dependencies are shared correctly across Host and Product MFE.
+
+Example shared configuration:
+
+```javascript
+shared: {
+  ...shareAll({
+    singleton: true,
+    strictVersion: true,
+    requiredVersion: 'auto'
+  })
+}
+```
+
+**Important:** This warning is separate from the missing Aura styling. Sharing dependencies is an investigation/fix strategy, not proof that every component collision is resolved. If the warning remains, inspect duplicate package instances and component definitions.
+
+---
+
+## 7. Dependency Verification
+
+To inspect installed versions:
+
+```bash
+npm ls primeng @primeuix/themes @angular/core
+```
+
+Versions observed during troubleshooting:
+
+```text
+@angular/core       22.3.0
+primeng             22.1.6
+@primeuix/themes    3.1.1
+```
+
+The output showed a deduplicated Angular core dependency.
+
+---
+
+## 8. Running the Applications
+
+Open separate terminals from the workspace root.
+
+**Terminal 1 – Product MFE**
+
+```bash
+ng serve product-mfe --port 4201
+```
+
+**Terminal 2 – Cart MFE**
+
+```bash
+ng serve cart-mfe --port 4202
+```
+
+**Terminal 3 – Host**
+
+```bash
+ng serve host-app --port 4200
+```
+
+Open:
+
+```text
+http://localhost:4200
+```
+
+## 10. Key Learning
+
+1. Native Federation shares application modules at runtime; it does not automatically synchronize application state.
+2. Exposing routes is different from exposing an entire Angular application.
+3. Remote routes loaded into the Host execute within the Host's Angular application context.
+4. PrimeNG configuration must be available in the application that bootstraps the remotely loaded components.
+5. Global CSS and theme configuration are separate concerns.
+6. Dependency sharing is important when multiple microfrontends use the same Angular and UI libraries.
+7. Component ID collision warnings should be investigated separately from missing CSS.
+
+**Project:** ShopSphere  
+**Architecture:** Angular Microfrontend Architecture  
+**Federation:** Native Federation  
+**Styling:** PrimeNG Aura + Tailwind CSS
+
 ## 📌 Current Development Plan
 
 - [ ] Create Angular workspace.

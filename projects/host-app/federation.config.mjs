@@ -1,4 +1,5 @@
 import {
+  shareAll,
   withNativeFederation,
   fromPackageJson,
 } from '@angular-architects/native-federation/config';
@@ -8,7 +9,14 @@ export default withNativeFederation({
 
   //shareScope: autoShareScope({level: 'minor'}),
 
-  shared: fromPackageJson().patch(['@angular/*'], { includeSecondaries: { keepAll: true } }),
+  // shared: fromPackageJson().patch(['@angular/*'], { includeSecondaries: { keepAll: true } }),
+  shared: {
+  ...shareAll({
+    singleton: true,
+    strictVersion: true,
+    requiredVersion: 'auto'
+  })
+  },
 
   //sharedMappings: mappingsFromWorkspace({ singleton: true }).filter(['@my-org/*']).get(),
 

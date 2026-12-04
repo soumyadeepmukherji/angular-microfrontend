@@ -1,7 +1,8 @@
 import { Component } from '@angular/core';
+import { RouterLinkWithHref } from '@angular/router';
 
 @Component({
-  imports: [],
+  imports: [RouterLinkWithHref],
   selector: 'app-home',
   styleUrl: './home.css',
   templateUrl: './home.html',

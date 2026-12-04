@@ -1,18 +1,27 @@
 import {
+  shareAll,
   withNativeFederation,
   fromPackageJson,
 } from '@angular-architects/native-federation/config';
 
 export default withNativeFederation({
-  name: 'product-mfe',
+  name: 'productMfe',
 
   exposes: {
     './Component': './projects/product-mfe/src/app/app.ts',
+    './Routes': './projects/product-mfe/src/app/product.routes.ts'
   },
 
   //shareScope: autoShareScope({level: 'minor'}),
 
-  shared: fromPackageJson().patch(['@angular/*'], { includeSecondaries: { keepAll: true } }),
+  // shared: fromPackageJson().patch(['@angular/*'], { includeSecondaries: { keepAll: true } }),
+  shared: {
+  ...shareAll({
+    singleton: true,
+    strictVersion: true,
+    requiredVersion: 'auto'
+  })
+  },
 
   //sharedMappings: mappingsFromWorkspace({ singleton: true }).filter(['@my-org/*']).get(),
 
