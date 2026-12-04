@@ -27,5 +27,9 @@ export const routes: Routes = [
     {
         path: 'products',
         loadChildren: () => loadRemoteModule('productMfe','./Routes').then(m => m.product_routes)
+    },
+    {
+    path: 'cart',
+    loadChildren: () => loadRemoteModule('cartMfe', './Routes').then(m => m.cart_routes)
     }
 ];

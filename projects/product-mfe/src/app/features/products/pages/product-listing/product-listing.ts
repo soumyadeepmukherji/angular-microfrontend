@@ -1,6 +1,7 @@
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { ProductCard } from '../../components/product-card/product-card';
 import { ProductService } from '../../../../core/product.service';
+import { CartService, Product } from 'shop-core';
 
 @Component({
   imports: [ProductCard],
@@ -10,6 +11,7 @@ import { ProductService } from '../../../../core/product.service';
 })
 export class ProductListing implements OnInit{
   private productService = inject(ProductService)
+  private cartService = inject(CartService);
   private cdr = inject(ChangeDetectorRef)
 
   products: any[] = []
@@ -18,6 +20,8 @@ export class ProductListing implements OnInit{
 
   ngOnInit(): void {
     this.loadProducts()
+    console.log('Product Service ID:', this.cartService.getDebugId());
+    console.log('Product Cart:', this.cartService.cartItems());
   }
 
   loadProducts(){
@@ -37,4 +41,11 @@ export class ProductListing implements OnInit{
       }
     })
   }
+
+    addToCart(product: Product) {
+    this.cartService.addToCart(product);
+    console.log('Added to cart:', product);
+    console.log('Cart items:', this.cartService.cartItems());
+  }
+
 }

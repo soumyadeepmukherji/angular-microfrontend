@@ -1,0 +1,41 @@
+<div class="h-fit rounded-xl border bg-white p-6 shadow-sm">
+
+  <h2 class="mb-5 text-xl font-bold">
+    Order Summary
+  </h2>
+
+  <div class="space-y-3 text-gray-600">
+
+    <div class="flex justify-between">
+      <span>Total Items</span>
+      <span>{{ totalItems() }}</span>
+    </div>
+
+    <div class="flex justify-between">
+      <span>Subtotal</span>
+      <span>₹{{ subtotal() | number }}</span>
+    </div>
+
+    <div class="flex justify-between">
+      <span>Shipping</span>
+      <span class="font-medium text-green-600">Free</span>
+    </div>
+
+  </div>
+
+  <hr class="my-5" />
+
+  <div class="flex justify-between text-lg font-bold">
+    <span>Total</span>
+    <span class="text-cyan-700">
+      ₹{{ subtotal() | number }}
+    </span>
+  </div>
+
+  <button
+    class="mt-6 w-full rounded-lg bg-orange-500 py-3 font-semibold text-white hover:bg-orange-600"
+  >
+    Proceed to Checkout
+  </button>
+
+</div>

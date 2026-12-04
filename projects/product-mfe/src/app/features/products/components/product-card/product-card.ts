@@ -1,4 +1,4 @@
-import { Component, inject, Input } from '@angular/core';
+import { Component, inject, Input, output } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
 import { StarFillIcon } from 'primeng/icons';
@@ -20,5 +20,11 @@ export class ProductCard {
 
   viewDetails() {
     this.router.navigate(['/products', this.product.id]);
+  }
+
+  addToCart = output<Product>();
+
+  onAddToCart() {
+    this.addToCart.emit(this.product);
   }
 }

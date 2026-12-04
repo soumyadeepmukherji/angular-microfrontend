@@ -2,6 +2,7 @@ import {
   shareAll,
   withNativeFederation,
   fromPackageJson,
+  mappingsFromWorkspace,
 } from '@angular-architects/native-federation/config';
 
 export default withNativeFederation({
@@ -24,6 +25,10 @@ export default withNativeFederation({
   },
 
   //sharedMappings: mappingsFromWorkspace({ singleton: true }).filter(['@my-org/*']).get(),
+  sharedMappings: mappingsFromWorkspace({
+    singleton: true,
+    strictVersion: true
+  }).only(['shop-core']),
 
   skip: ['rxjs/ajax', 'rxjs/fetch', 'rxjs/testing', 'rxjs/webSocket'],
 

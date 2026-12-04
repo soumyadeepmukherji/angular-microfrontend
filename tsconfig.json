@@ -12,7 +12,10 @@
     "experimentalDecorators": true,
     "importHelpers": true,
     "paths": {
-      "shop-core": ["./dist/shop-core"]
+      // "shop-core": ["./dist/shop-core"],
+        "shop-core": [
+            "./projects/shop-core/src/public-api.ts"
+        ]
     },
     "target": "ES2022",
     "module": "preserve"

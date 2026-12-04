@@ -1,0 +1,66 @@
+<div class="min-h-screen bg-gray-50 p-6">
+  <div class="mx-auto max-w-7xl">
+
+    <!-- Page Header -->
+    <div class="mb-8">
+      <h1 class="text-3xl font-bold text-gray-800">
+        Shopping Cart
+      </h1>
+
+      <p class="mt-2 text-gray-500">
+        You have {{ totalItems }} items in your cart
+      </p>
+    </div>
+
+    <!-- Cart Content -->
+    @if (cartItems().length > 0) {
+
+      <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
+
+        <!-- Cart Items -->
+        <div class="space-y-4 lg:col-span-2">
+
+          @for (item of cartItems(); track item.product.id) {
+            <app-cart-item [item]="item" />
+          }
+
+        </div>
+
+        <!-- Cart Summary -->
+        <div>
+          <app-cart-summary
+            [subtotal]="subtotal"
+            [totalItems]="totalItems"
+          />
+        </div>
+
+      </div>
+
+    } @else {
+
+      <!-- Empty Cart -->
+      <div class="rounded-xl border bg-white p-12 text-center shadow-sm">
+
+        <i class="pi pi-shopping-cart text-6xl text-gray-300"></i>
+
+        <h2 class="mt-4 text-2xl font-bold text-gray-800">
+          Your cart is empty
+        </h2>
+
+        <p class="mt-2 text-gray-500">
+          Looks like you haven't added anything to your cart yet.
+        </p>
+
+        <a
+          routerLink="/products"
+          class="mt-6 inline-block rounded-lg bg-cyan-600 px-6 py-3 font-semibold text-white hover:bg-cyan-700"
+        >
+          Continue Shopping
+        </a>
+
+      </div>
+
+    }
+
+  </div>
+</div>
